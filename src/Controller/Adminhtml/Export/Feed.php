@@ -18,6 +18,8 @@ use Omikron\Factfinder\Service\FeedFileService;
 
 class Feed extends Action
 {
+    public const ADMIN_RESOURCE = 'Omikron_Factfinder::config';
+
     protected string $feedType = 'product';
     private JsonFactory $jsonResultFactory;
     private CommunicationConfig $communicationConfig;

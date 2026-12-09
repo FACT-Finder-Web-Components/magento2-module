@@ -10,6 +10,7 @@ use Magento\Framework\App\Response\Http\FileFactory;
 use Magento\Store\Model\StoreManagerInterface;
 use Omikron\Factfinder\Api\StreamInterfaceFactory;
 use Omikron\Factfinder\Model\Config\CommunicationConfig;
+use Omikron\Factfinder\Model\Export\ExportRequestGuard;
 use Omikron\Factfinder\Model\Export\FeedFactory as FeedGeneratorFactory;
 use Omikron\Factfinder\Model\StoreEmulation;
 use Omikron\Factfinder\Service\FeedFileService;
@@ -26,14 +27,22 @@ class Product extends Action
         private readonly FileFactory            $fileFactory,
         private readonly StreamInterfaceFactory $streamFactory,
         private readonly StoreManagerInterface  $storeManager,
-        private readonly FeedFileService $feedFileService
+        private readonly FeedFileService        $feedFileService,
+        private readonly ExportRequestGuard     $exportRequestGuard
     ) {
         parent::__construct($context);
     }
 
     public function execute()
     {
-        $storeId = (int) $this->getRequest()->getParam('store', $this->storeManager->getDefaultStoreView()->getId());
+        $defaultStore = $this->storeManager->getDefaultStoreView();
+        $defaultId    = $defaultStore !== null ? (int) $defaultStore->getId() : 0;
+        $storeId      = (int) $this->getRequest()->getParam('store', $defaultId);
+        $deniedResult = $this->exportRequestGuard->authorize($storeId);
+        if ($deniedResult !== null) {
+            return $deniedResult;
+        }
+
         $this->storeEmulation->runInStore($storeId, function () {
             $filename = $this->feedFileService->getFeedExportFilename($this->feedType, $this->communicationConfig->getChannel());
             $stream   = $this->streamFactory->create(['filename' => "factfinder/{$filename}"]);

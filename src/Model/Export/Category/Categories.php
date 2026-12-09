@@ -31,14 +31,19 @@ class Categories implements IteratorAggregate
 
     private function getCriteria(): SearchCriteriaBuilder
     {
+        $rootCategoryId = (int) $this->storeManager->getStore()->getRootCategoryId();
+        $rootPathPrefix = sprintf('%d/%d/%%', Category::TREE_ROOT_ID, $rootCategoryId);
+
         return $this->searchCriteriaBuilder
             ->addFilter(
                 'entity_id',
                 [
                     Category::TREE_ROOT_ID,
-                    $this->storeManager->getStore()->getRootCategoryId()
+                    $rootCategoryId
                 ],
                 'nin'
-            );
+            )
+            ->addFilter(CategoryInterface::KEY_IS_ACTIVE, 1)
+            ->addFilter(CategoryInterface::KEY_PATH, $rootPathPrefix, 'like');
     }
 }
