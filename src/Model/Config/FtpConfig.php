@@ -17,44 +17,62 @@ class FtpConfig
         $this->scopeConfig = $scopeConfig;
     }
 
-    public function toArray(): array
-    {
+    public function toArray(
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): array {
         return [
-            'host'                => $this->getConfig('host'),
-            'user'                => $this->getConfig('user'),
-            'username'            => $this->getConfig('user'), // adjustments for \Magento\Framework\Filesystem\Io\Sftp
-            'password'            => $this->getConfig('password'),
-            'ssl'                 => (bool) $this->getConfig('use_ssl'),
+            'host'                => $this->getConfig('host', $scopeType, $scopeCode),
+            'user'                => $this->getConfig('user', $scopeType, $scopeCode),
+            // adjustments for \Magento\Framework\Filesystem\Io\Sftp
+            'username'            => $this->getConfig('user', $scopeType, $scopeCode),
+            'password'            => $this->getConfig('password', $scopeType, $scopeCode),
+            'ssl'                 => (bool) $this->getConfig('use_ssl', $scopeType, $scopeCode),
             'passive'             => true,
-            'port'                => $this->getConfig('port') ?: 21,
-            'key_passphrase'      => $this->getConfig('key_passphrase'),
-            'type'                => $this->getConfig('type'),
-            'authentication_type' => $this->getConfig('authentication_type'),
+            'port'                => $this->getConfig('port', $scopeType, $scopeCode) ?: 21,
+            'key_passphrase'      => $this->getConfig('key_passphrase', $scopeType, $scopeCode),
+            'type'                => $this->getConfig('type', $scopeType, $scopeCode),
+            'authentication_type' => $this->getConfig('authentication_type', $scopeType, $scopeCode),
         ];
     }
 
-    private function getConfig(string $field): string
-    {
-        return (string) $this->scopeConfig->getValue(self::FPT_UPLOAD_CONFIG_PATH . $field);
+    private function getConfig(
+        string $field,
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): string {
+        return (string) $this->scopeConfig->getValue(
+            self::FPT_UPLOAD_CONFIG_PATH . $field,
+            $scopeType,
+            $scopeCode
+        );
     }
 
-    public function getUploadDirectory(): string
-    {
-        return (string) $this->getConfig('dir');
+    public function getUploadDirectory(
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): string {
+        return $this->getConfig('dir', $scopeType, $scopeCode);
     }
 
-    public function getKeyFileName(): string
-    {
-        return 'factfinder/sftp/' . $this->getConfig('authentication_key');
+    public function getKeyFileName(
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): string {
+        return 'factfinder/sftp/' . $this->getConfig('authentication_key', $scopeType, $scopeCode);
     }
 
-    public function getUserPassword(): string
-    {
-        return $this->getConfig('password');
+    public function getUserPassword(
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): string {
+        return $this->getConfig('password', $scopeType, $scopeCode);
     }
 
-    public function getKeyPassphrase(): string
-    {
-        return $this->getConfig('key_passphrase');
+    public function getKeyPassphrase(
+        string $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT,
+        int|string|null $scopeCode = null
+    ): string {
+        return $this->getConfig('key_passphrase', $scopeType, $scopeCode);
     }
 }

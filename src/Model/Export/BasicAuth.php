@@ -16,18 +16,43 @@ class BasicAuth
     {
     }
 
-    public function authenticate(string $username, string $password): bool
+    public function isConfigured(?int $storeId = null): bool
     {
-        return strcmp($username, $this->getUsername()) === 0 && strcmp($password, $this->getPassword()) === 0;
+        return trim($this->getUsername($storeId)) !== '' && trim($this->getPassword($storeId)) !== '';
     }
 
-    private function getUsername(): string
+    public function authenticate(string $username, string $password, ?int $storeId = null): bool
     {
-        return (string) $this->scopeConfig->getValue(self::CONFIG_PATH_USERNAME, ScopeInterface::SCOPE_STORE);
+        if (trim($username) === '' || trim($password) === '') {
+            return false;
+        }
+
+        $configuredUsername = $this->getUsername($storeId);
+        $configuredPassword = $this->getPassword($storeId);
+
+        if (trim($configuredUsername) === '' || trim($configuredPassword) === '') {
+            return false;
+        }
+
+        return hash_equals($configuredUsername, $username)
+            && hash_equals($configuredPassword, $password);
     }
 
-    private function getPassword(): string
+    private function getUsername(?int $storeId = null): string
     {
-        return (string) $this->scopeConfig->getValue(self::CONFIG_PATH_PASSWORD, ScopeInterface::SCOPE_STORE);
+        return (string) $this->scopeConfig->getValue(
+            self::CONFIG_PATH_USERNAME,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
+    }
+
+    private function getPassword(?int $storeId = null): string
+    {
+        return (string) $this->scopeConfig->getValue(
+            self::CONFIG_PATH_PASSWORD,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
     }
 }

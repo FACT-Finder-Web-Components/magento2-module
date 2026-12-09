@@ -17,6 +17,8 @@ use Omikron\Factfinder\Utilities\Validator\ExportPreviewValidator;
 
 class Preview extends Action
 {
+    public const ADMIN_RESOURCE = 'Omikron_Factfinder::config';
+
     /** @var JsonFactory */
     private $jsonResultFactory;
 

@@ -6,6 +6,7 @@ namespace Omikron\Factfinder\Model\Export\Cms;
 
 use Magento\Cms\Api\Data\PageInterface;
 use Magento\Cms\Api\PageRepositoryInterface;
+use Magento\Cms\Model\Page as CmsPage;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\Store;
@@ -40,7 +41,9 @@ class Pages implements \IteratorAggregate
             $this->searchCriteriaBuilder->addFilter('identifier', $blacklist, 'nin');
         }
 
-        $inStores  = [Store::DEFAULT_STORE_ID, (int) $this->storeManager->getStore()->getId()];
-        return $this->searchCriteriaBuilder->addFilter('store_id', $inStores, 'in');
+        $inStores = [Store::DEFAULT_STORE_ID, (int) $this->storeManager->getStore()->getId()];
+        return $this->searchCriteriaBuilder
+            ->addFilter(PageInterface::IS_ACTIVE, CmsPage::STATUS_ENABLED)
+            ->addFilter('store_id', $inStores, 'in');
     }
 }

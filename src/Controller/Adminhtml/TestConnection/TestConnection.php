@@ -16,6 +16,8 @@ use Psr\Http\Client\ClientExceptionInterface;
 
 class TestConnection extends Action
 {
+    public const ADMIN_RESOURCE = 'Omikron_Factfinder::config';
+
     private string $obscuredValue = '******';
 
     public function __construct(

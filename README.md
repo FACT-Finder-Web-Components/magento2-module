@@ -257,9 +257,12 @@ Read this [tutorial](https://devdocs.magento.com/guides/v2.3/config-guide/cli/co
 
 Alternative way to integrate Your feed is to use builtin FACT-Finder functionality to periodically download feed from specific URL
 which the feed is accessible at. This URL should be secured by Basic Auth (username and password configured at section [Data Transfer Settings](#data-transfer-settings))
-in order only authenticated users get access to. By making this URL no secured, You are allowing literally everyone to download Your feed!  
+in order only authenticated users get access to. If the username and password are not set, these endpoints will return a 403 (Forbidden) status code.
 
-Exports are available under following location: `https://YOUR_SHOP_URL/factfinder/export/product/store/YOUR_STORE_ID`
+Exports are available under following location: 
+- Products: https://YOUR_SHOP_URL/factfinder/export/product/store/YOUR_STORE_ID`
+- Categories: https://YOUR_SHOP_URL/factfinder/export/category/store/YOUR_STORE_ID`
+- CMS Pages: https://YOUR_SHOP_URL/factfinder/export/cms/store/YOUR_STORE_ID`
 
 If there's no `store id` provided, feed will be generated with the default store (by default with id = 1)
 

@@ -17,6 +17,8 @@ use Psr\Http\Client\ClientExceptionInterface;
 
 class Update extends Action
 {
+    public const ADMIN_RESOURCE = 'Omikron_Factfinder::config';
+
     public function __construct(
         Context $context,
         private readonly JsonFactory $jsonFactory,
